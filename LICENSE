@@ -1,0 +1,9 @@
+SAVpn
+© 2026 Sadroddin Aghaei. All Rights Reserved.
+
+No permission is granted to copy, modify, distribute or sublicense this software
+without the prior written consent of the copyright holder.
+
+Third-party components keep their own licenses: Xray-core (MPL-2.0; not bundled,
+downloaded from its official GitHub releases by install.py), Vazirmatn font
+(SIL OFL 1.1, see extension/fonts/OFL.txt). See THIRD_PARTY_NOTICES.md.

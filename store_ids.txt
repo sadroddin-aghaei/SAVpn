@@ -1,0 +1,2 @@
+# One extension ID per line (32 letters a-p). Add the ID that Edge Add-ons / Chrome Web Store assigns to SAVpn.
+# Then run:  python install.py --no-xray

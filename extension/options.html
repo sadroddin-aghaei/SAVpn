@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8"><title>SAVpn — تنظیمات</title>
+<script src="boot.js"></script>
+<link rel="stylesheet" href="ui.css"><link rel="stylesheet" href="options.css"></head>
+<body><div class="app">
+<aside>
+  <div class="brand"><span id="logo"></span><div><b>SAVpn</b><small>Xray core · v1.2</small></div></div>
+  <nav id="nav">
+    <a data-pg="configs"><span data-i="server"></span>کانفیگ‌ها<span class="cnt" id="nCfg">0</span></a>
+    <a data-pg="subs"><span data-i="link"></span>سابسکریپشن‌ها<span class="cnt" id="nSub">0</span></a>
+    <a data-pg="routing"><span data-i="route"></span>مسیریابی سایت‌ها</a>
+    <a data-pg="settings"><span data-i="gear"></span>تنظیمات</a>
+  </nav>
+  <div class="side-foot">
+    <div class="live"><span class="dot" id="liveDot"></span><span id="liveTxt">قطع</span></div>
+  </div>
+</aside>
+<main>
+
+<!-- CONFIGS -->
+<section class="pg" id="pg-configs">
+  <div class="pghd"><div><h1>کانفیگ‌ها</h1><p>vless · vmess · trojan · shadowsocks</p></div>
+    <div class="tools">
+      <div class="search"><span data-i="search"></span><input class="input" id="q" placeholder="جستجو…"></div>
+      <button class="btn" id="pingAll"><span data-i="activity"></span>تست واقعی همه</button>
+      <button class="btn pri" id="toggleAdd"><span data-i="plus"></span>افزودن</button>
+    </div></div>
+  <div class="card" id="addBox" style="display:none;margin-bottom:14px">
+    <div class="fld"><label>لینک کانفیگ‌ها (هر خط یکی)</label>
+      <textarea class="input code" id="manual" rows="5" placeholder="vless://…&#10;vmess://…&#10;trojan://…&#10;ss://…"></textarea></div>
+    <div class="tools"><button class="btn pri" id="addManual">افزودن کانفیگ‌ها</button><span class="hint">سابسکریپشن را از تب «سابسکریپشن‌ها» اضافه کنید.</span></div>
+  </div>
+  <div class="hint" style="margin-bottom:10px">«تست واقعی» برای هر کانفیگ یک Xray موقت اجرا می‌کند و از داخل آن یک درخواست HTTP می‌فرستد؛ پس نشان می‌دهد ترافیک واقعاً رد می‌شود.</div>
+  <div class="list" id="cfgs"></div>
+</section>
+
+<!-- SUBS -->
+<section class="pg" id="pg-subs">
+  <div class="pghd"><div><h1>سابسکریپشن‌ها</h1><p>لینک اشتراک را وارد کنید تا کانفیگ‌ها استخراج شوند</p></div>
+    <div class="tools"><button class="btn" id="updAll"><span data-i="refresh"></span>بروزرسانی همه</button></div></div>
+  <div class="card" style="margin-bottom:14px">
+    <div class="grid2" style="grid-template-columns:1fr 3fr auto;align-items:end">
+      <div class="fld" style="margin:0"><label>نام (اختیاری)</label><input class="input" id="subName"></div>
+      <div class="fld" style="margin:0"><label>لینک سابسکریپشن</label><input class="input ltr" id="subUrl" placeholder="https://…"></div>
+      <button class="btn pri" id="addSub"><span data-i="plus"></span>افزودن</button></div></div>
+  <div class="list" id="subs"></div>
+</section>
+
+<!-- ROUTING -->
+<section class="pg" id="pg-routing">
+  <div class="pghd"><div><h1>مسیریابی سایت‌ها</h1><p>تعیین کنید کدام سایت‌ها از VPN بروند و کدام مستقیم باز شوند</p></div></div>
+  <div class="modes" id="modes">
+    <button class="mode" data-mode="all"><span class="ico" data-i="globe"></span><div><b>همه از VPN</b><span class="d">همهٔ سایت‌ها از VPN می‌روند، به‌جز دامنه‌های «لیست مستقیم».</span></div></button>
+    <button class="mode" data-mode="only"><span class="ico" data-i="list"></span><div><b>فقط لیست VPN</b><span class="d">فقط دامنه‌های «لیست VPN» از VPN می‌روند و بقیه مستقیم باز می‌شوند.</span></div></button>
+  </div>
+  <div class="tools" style="margin-bottom:14px">
+    <button class="btn pri" id="newVpn"><span data-i="plus"></span>لیست VPN جدید</button>
+    <button class="btn" id="newDirect"><span data-i="plus"></span>لیست مستقیم جدید</button>
+    <button class="btn" id="presetBtn"><span data-i="list"></span>قالب‌های آماده</button>
+    <span style="flex:1"></span>
+    <button class="btn" id="exportL"><span data-i="download"></span>خروجی</button>
+    <button class="btn" id="importL"><span data-i="upload"></span>ورودی</button>
+    <input type="file" id="importFile" accept=".json,application/json" hidden>
+  </div>
+  <div class="card" id="presets" style="display:none;margin-bottom:14px"><h3>قالب‌های آماده — با یک کلیک به‌صورت یک لیست جدید اضافه می‌شوند</h3><div class="chips" id="presetChips" style="max-height:none"></div></div>
+
+  <div class="grp"><div class="grphd"><h2><span class="dot on"></span> لیست‌های VPN</h2><span class="chip" id="vpnNote"></span></div>
+    <div class="list" id="listsVpn"></div></div>
+  <div class="grp"><div class="grphd"><h2><span class="dot" style="background:var(--pri)"></span> لیست‌های مستقیم (بدون VPN)</h2><span class="chip">همیشه اولویت دارند</span></div>
+    <div class="list" id="listsDirect"></div></div>
+
+  <div class="hint" style="margin:10px 0 18px">هر خط یک دامنه؛ زیردامنه‌ها خودکار شامل می‌شوند. <span class="ltr" style="display:inline-block">*.example.*</span> و توضیح با <span class="ltr" style="display:inline-block">#</span> هم پشتیبانی می‌شود. هر لیست را می‌توانید جداگانه فعال/غیرفعال کنید؛ تغییرات خودکار ذخیره می‌شوند.</div>
+  <div class="card"><h3>آزمایش مسیر یک آدرس</h3>
+    <div class="tester"><input class="input" id="testHost" placeholder="مثلاً digikala.ir یا https://youtube.com/watch"><span class="chip" id="testRes">—</span></div></div>
+</section>
+
+<!-- SETTINGS -->
+<section class="pg" id="pg-settings">
+  <div class="pghd"><div><h1>تنظیمات</h1><p>ظاهر و رفتار افزونه</p></div></div>
+  <div class="card" style="margin-bottom:14px"><h3>تم</h3><div class="themes" id="themes"></div></div>
+  <div class="card"><h3>اتصال</h3>
+    <div class="grid2">
+      <div class="fld"><label>پورت SOCKS محلی</label><input class="input ltr" type="number" id="socksPort" min="1024" max="65535"><span class="hint">از اتصال بعدی اعمال می‌شود.</span></div>
+      <div class="fld"><label>بروزرسانی خودکار سابسکریپشن</label>
+        <select class="input" id="autoUpdate"><option value="0">خاموش</option><option value="1">هر ۱ ساعت</option><option value="6">هر ۶ ساعت</option><option value="12">هر ۱۲ ساعت</option><option value="24">هر روز</option></select></div>
+      <div class="fld" style="grid-column:1/-1"><label>آدرس تست تأخیر (اختیاری)</label><input class="input ltr" id="testUrl" placeholder="http://cp.cloudflare.com/generate_204"><span class="hint">فقط http. خالی = آدرس‌های پیش‌فرض Cloudflare و Google.</span></div>
+    </div></div>
+  <div class="card" style="margin-top:14px"><h3>دربارهٔ SAVpn</h3>
+    <div class="hint">نسخهٔ 1.2.0 · موتور: Xray-core (جداگانه دانلود می‌شود). داده‌ای به سرور دیگری ارسال نمی‌شود؛ کانفیگ‌ها فقط روی دستگاه شما ذخیره می‌شوند.</div>
+    <div style="margin-top:8px;font-weight:500">© 2026 Sadroddin Aghaei — کلیهٔ حقوق محفوظ است.</div></div>
+</section>
+
+</main></div>
+<script type="module" src="options.js"></script>
+</body></html>

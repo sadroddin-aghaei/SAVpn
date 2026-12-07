@@ -1,0 +1,30 @@
+# Xray binary is downloaded by install.py — never commit it
+host/xray/
+host/run/
+host/*.bat
+host/*.sh
+host/com.savpn.host.json
+
+# Python / OS / editor
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Build output
+*.zip
+dist/
+
+# Never commit private keys / personal subscription links
+*.pem
+*.key
+subscriptions.txt
+
+dist/
+host/run/
+host/xray/
+host/*.bat
+host/*.sh
+host/com.savpn.host.json

@@ -1,0 +1,39 @@
+/* © 2026 Sadroddin Aghaei. All rights reserved. */
+html{width:360px}
+body{padding:0;min-height:520px;background:var(--bg)}
+.hd{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 6px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand b{font-size:16px;font-weight:700;letter-spacing:.2px}
+.brand small{display:block;color:var(--mut);font-size:11px;line-height:1.2;margin-top:1px}
+.logo{width:34px;height:34px;flex:none}
+.hd .acts{display:flex;gap:4px}
+main{padding:4px 16px 14px;display:flex;flex-direction:column;gap:10px}
+
+.hero{display:flex;flex-direction:column;align-items:center;padding:6px 0 2px;position:relative}
+.power{width:98px;height:98px;border-radius:50%;border:0;cursor:pointer;position:relative;color:var(--fg2);
+  background:radial-gradient(circle at 50% 35%,var(--surface2),var(--surface));box-shadow:inset 0 0 0 2px var(--border2),var(--shadow);transition:.25s}
+.power svg{width:42px;height:42px;stroke-width:2.2}
+.power:hover{color:var(--fg);box-shadow:inset 0 0 0 2px var(--pri),var(--shadow)}
+.power:disabled{opacity:.5;cursor:default}
+.power[data-s=on]{color:#fff;background:radial-gradient(circle at 50% 30%,#34e0b0,#0e9f78);box-shadow:inset 0 0 0 2px rgba(255,255,255,.25),var(--glow)}
+.power[data-s=on]::after{content:"";position:absolute;inset:-9px;border-radius:50%;border:2px solid var(--ok);opacity:.5;animation:pulse 2.4s ease-out infinite}
+.power[data-s=busy]{color:var(--pri)}
+.power[data-s=busy]::after{content:"";position:absolute;inset:-7px;border-radius:50%;border:2px solid transparent;border-top-color:var(--pri);border-right-color:var(--pri);animation:spin 1s linear infinite}
+@keyframes pulse{0%{transform:scale(.94);opacity:.6}100%{transform:scale(1.18);opacity:0}}
+.st-title{margin-top:12px;font-size:19px;font-weight:700}
+.st-title.on{color:var(--ok)}
+.st-sub{color:var(--mut);font-size:12px;min-height:20px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.timer{font-variant-numeric:tabular-nums;direction:ltr;letter-spacing:.5px}
+.verify{margin-top:8px;min-height:24px}
+
+.lbl{font-size:11.5px;color:var(--mut);margin-bottom:6px;display:flex;justify-content:space-between;align-items:center}
+.cfgrow{display:flex;gap:8px}
+.cfgrow select{flex:1;min-width:0}
+.card.pad{padding:12px}
+.err{color:var(--bad);font-size:12px;white-space:pre-line;direction:ltr;text-align:left;background:var(--bad-soft);border-radius:10px;padding:8px 10px;max-height:92px;overflow:auto}
+.err:empty{display:none}
+.site{display:flex;flex-direction:column;gap:10px}
+.sitehd{display:flex;align-items:center;gap:10px}
+.fav{width:30px;height:30px;border-radius:9px;background:var(--pri-soft);color:var(--pri);display:grid;place-items:center;font-weight:700;text-transform:uppercase;flex:none}
+.sitehd .nm{flex:1;min-width:0;direction:ltr;text-align:left;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.foot{display:flex;justify-content:space-between;align-items:center;color:var(--mut);font-size:11.5px;padding-top:2px}

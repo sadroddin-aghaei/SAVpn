@@ -1,0 +1,25 @@
+name: Release
+
+# Push a tag like v1.2.0 and a ready-to-use zip is attached to a GitHub Release.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build zip
+        run: |
+          mkdir -p dist/SAVpn
+          cp -r extension host install.py README.md LICENSE THIRD_PARTY_NOTICES.md CHANGELOG.md dist/SAVpn/
+          cd dist && zip -r "SAVpn-${GITHUB_REF_NAME}.zip" SAVpn
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/SAVpn-*.zip
+          generate_release_notes: true

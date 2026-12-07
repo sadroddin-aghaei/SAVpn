@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8"><title>SAVpn</title>
+<script src="boot.js"></script>
+<link rel="stylesheet" href="ui.css"><link rel="stylesheet" href="popup.css"></head>
+<body>
+<header class="hd">
+  <div class="brand"><span id="logo"></span><div><b>SAVpn</b><small>Xray core</small></div></div>
+  <div class="acts">
+    <button class="btn ghost icon" id="theme" title="تغییر تم"></button>
+    <button class="btn ghost icon" id="settings" title="تنظیمات"><span data-i="gear"></span></button>
+  </div>
+</header>
+<main>
+  <section class="hero">
+    <button class="power" id="power" data-s="off" aria-label="اتصال"><span data-i="power"></span></button>
+    <div class="st-title" id="stTitle">قطع</div>
+    <div class="st-sub" id="stSub">آمادهٔ اتصال</div>
+    <div class="verify" id="verify"></div>
+  </section>
+
+  <div class="err" id="err"></div>
+
+  <section class="card pad">
+    <div class="lbl"><span>کانفیگ</span><span id="cfgPing"></span></div>
+    <div class="cfgrow">
+      <select class="input" id="cfg"></select>
+      <button class="btn pri icon" id="best" title="تست و اتصال به سریع‌ترین کانفیگ"><span data-i="bolt"></span></button>
+    </div>
+  </section>
+
+  <section class="card pad">
+    <div class="lbl"><span>مسیریابی</span><a href="#" id="listsLink" class="small">مدیریت لیست‌ها</a></div>
+    <div class="seg" id="modeSeg">
+      <button data-mode="all">همه از VPN</button>
+      <button data-mode="only">فقط لیست VPN</button>
+    </div>
+    <div class="chips" id="listChips"></div>
+    <div class="mut small" id="modeHint" style="margin-top:6px"></div>
+  </section>
+
+  <section class="card pad site" id="siteCard">
+    <div class="sitehd">
+      <div class="fav" id="fav">?</div>
+      <div class="nm" id="siteName"></div>
+      <span class="chip" id="siteRoute"></span>
+    </div>
+    <div class="seg" id="siteSeg">
+      <button data-v="default">پیش‌فرض</button>
+      <button data-v="direct">مستقیم</button>
+      <button data-v="vpn">از VPN</button>
+    </div>
+  </section>
+
+  <div class="foot"><span class="ltr" id="socks"></span><a href="#" id="optLink">مدیریت کانفیگ‌ها و لیست‌ها ←</a></div>
+</main>
+<script type="module" src="popup.js"></script>
+</body></html>
