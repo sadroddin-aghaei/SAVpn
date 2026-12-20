@@ -1,4 +1,4 @@
-<div align="center">
+ <div dir="rtl" align="right">
 
 # SAVpn
 
@@ -8,8 +8,8 @@ Chrome · Edge · Brave extension powered by Xray-core
 
 vless · vmess · trojan · shadowsocks &nbsp;|&nbsp; Reality · WS · gRPC · XHTTP · HTTPUpgrade
 
+<div align="center">
 <img src="docs/screenshots/popup-oled.png" width="270" alt="SAVpn popup (OLED)"> &nbsp; <img src="docs/screenshots/popup-light.png" width="270" alt="SAVpn popup (light)">
-
 </div>
 
 ---
@@ -36,17 +36,21 @@ vless · vmess · trojan · shadowsocks &nbsp;|&nbsp; Reality · WS · gRPC · X
 |---|---|
 | <img src="docs/screenshots/configs.png"> | <img src="docs/screenshots/routing.png"> |
 
-<details><summary>تنظیمات و تم‌ها</summary><br><img src="docs/screenshots/settings.png"></details>
+<details>
+<summary>تنظیمات و تم‌ها</summary>
+<br>
+<img src="docs/screenshots/settings.png">
+</details>
 
 ## 🧩 چطور کار می‌کند
 
 افزونه‌های مرورگر نمی‌توانند خودِ Xray را اجرا کنند؛ بنابراین دو بخش داریم:
 
-```
- مرورگر ── PAC ──► SOCKS5 127.0.0.1:10808 ──► Xray ──► سرور شما
-   ▲                                             ▲
-   │  Native Messaging (JSON روی stdin/stdout)   │
-   └────────► extension/  ◄──────► host/savpn_host.py (اجرا/توقف Xray)
+```text
+مرورگر ── PAC ──► SOCKS5 127.0.0.1:10808 ──► Xray ──► سرور شما
+  ▲                                             ▲
+  │  Native Messaging (JSON روی stdin/stdout)   │
+  └────────► extension/  ◄──────► host/savpn_host.py (اجرا/توقف Xray)
 ```
 
 - `extension/` — افزونهٔ Manifest V3 (رابط، پارس لینک‌ها، ساخت PAC برای لیست‌ها)
@@ -70,7 +74,9 @@ python install.py
 3. روی آیکن SAVpn کلیک کنید ← ⚙ ← یک سابسکریپشن یا کانفیگ اضافه کنید ← اتصال.
 
 > شناسهٔ افزونه ثابت است (`aejbfpmdppnlfmemlccjdjnnblihnnej`)، پس هلپر خودکار مجاز می‌شود و نیازی به تنظیم دستی نیست.
+
 > بعد از نصب، پوشهٔ پروژه را جابه‌جا نکنید؛ اگر کردید دوباره `python install.py` بزنید.
+
 > حذف: `python install.py --uninstall`
 
 ## 🧭 مسیریابی (لیست‌ها)
@@ -102,16 +108,21 @@ python install.py
 ## ✅ تست‌شده
 
 لینوکس + Xray 26 + Chromium: vless (ws، ws+tls، grpc، xhttp، httpupgrade، reality+vision)، vmess، trojan+tls، shadowsocks — از مسیر افزونه ← هلپر ← Xray ← مقصد؛ همچنین لیست‌های مسیریابی، فعال/غیرفعال‌سازی، پورت اشغال و پاک‌شدن پروکسی بعد از قطع.
+
 ویندوز/مک روی ماشین نویسنده اجرا نشده؛ گزارش مشکل (Issue) استقبال می‌شود.
 
 ## 📦 انتشار نسخه
 
-با زدن تگ (`git tag v1.3.0 && git push origin v1.3.0`) workflow گیت‌هاب یک فایل zip آمادهٔ نصب در بخش Releases می‌سازد. راهنمای کامل آپلود: [`docs/GITHUB_GUIDE.md`](docs/GITHUB_GUIDE.md)
+با زدن تگ (`git tag v1.3.0 && git push origin v1.3.0`) workflow گیت‌هاب یک فایل zip آمادهٔ نصب در بخش Releases می‌سازد.
+
+راهنمای کامل آپلود: [`docs/GITHUB_GUIDE.md`](docs/GITHUB_GUIDE.md)
 
 ## ⚖️ حقوق
 
 **© 2026 Sadroddin Aghaei — کلیهٔ حقوق محفوظ است.** (All rights reserved.)
+
 کپی، تغییر، بازنشر یا فروش بدون اجازهٔ کتبی نویسنده مجاز نیست؛ جزئیات در [`LICENSE`](LICENSE).
+
 مؤلفه‌های ثالث (Xray-core، فونت وزیرمتن) مجوز خودشان را دارند: [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
 
 ---
@@ -121,3 +132,5 @@ python install.py
 SAVpn is a Chrome/Edge/Brave extension that routes **browser traffic** through your vless/vmess/trojan/shadowsocks configs using [Xray-core](https://github.com/XTLS/Xray-core). Import configs or subscription links, test real delay, connect in one click, and control routing with **multiple named VPN/direct lists that can be enabled or disabled individually**. New in 1.3: **GPS (geolocation) spoofing** that follows the connected server's location (or a manual position) and **WebRTC leak protection** applied while connected. Dark / OLED / Light themes. Xray runs through a small Python native-messaging host (`python install.py` downloads Xray and registers it). No telemetry.
 
 Copyright © 2026 Sadroddin Aghaei. All rights reserved.
+
+</div>
