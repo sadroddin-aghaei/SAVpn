@@ -1,23 +1,10 @@
 #!/usr/bin/env python3
 # © 2026 Sadroddin Aghaei. All rights reserved.
 """SAVpn installer: downloads Xray-core and registers the native messaging host
-for Chrome / Edge / Chromium / Brave.   Usage: python install.py [--uninstall] [--no-xray] [--ext-id <store-extension-id>]"""
-import io, json, os, platform, re, stat, sys, urllib.request, zipfile
+for Chrome / Edge / Chromium / Brave.   Usage: python install.py [--uninstall] [--no-xray]"""
+import io, json, os, platform, stat, sys, urllib.request, zipfile
 
-DEV_ID = "aejbfpmdppnlfmemlccjdjnnblihnnej"   # fixed ID of the dev build (build.py --dev)
-
-def ext_ids():
-    """Dev ID + store IDs. Store IDs come from --ext-id <id> (repeatable) or store_ids.txt (one per line)."""
-    ids = [DEV_ID]
-    a = sys.argv
-    ids += [a[i + 1] for i, x in enumerate(a) if x == "--ext-id" and i + 1 < len(a)]
-    f = os.path.join(os.path.dirname(os.path.abspath(__file__)), "store_ids.txt")
-    if os.path.isfile(f):
-        ids += [l.split("#")[0].strip() for l in open(f, encoding="utf-8")]
-    out = []
-    for i in ids:
-        if re.fullmatch(r"[a-p]{32}", i or "") and i not in out: out.append(i)
-    return out
+EXT_ID = "aejbfpmdppnlfmemlccjdjnnblihnnej"
 HOST = "com.savpn.host"
 BASE = os.path.dirname(os.path.abspath(__file__))
 HOST_DIR = os.path.join(BASE, "host")
@@ -57,7 +44,7 @@ def launcher():
 
 def manifest(path):
     return {"name": HOST, "description": "SAVpn native host (Xray launcher)", "path": path,
-            "type": "stdio", "allowed_origins": [f"chrome-extension://{i}/" for i in ext_ids()]}
+            "type": "stdio", "allowed_origins": [f"chrome-extension://{EXT_ID}/"]}
 
 def unix_dirs():
     h = os.path.expanduser("~")

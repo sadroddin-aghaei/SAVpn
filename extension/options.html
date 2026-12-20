@@ -4,11 +4,12 @@
 <link rel="stylesheet" href="ui.css"><link rel="stylesheet" href="options.css"></head>
 <body><div class="app">
 <aside>
-  <div class="brand"><span id="logo"></span><div><b>SAVpn</b><small>Xray core · v1.2</small></div></div>
+  <div class="brand"><span id="logo"></span><div><b>SAVpn</b><small>Xray core · v1.3</small></div></div>
   <nav id="nav">
     <a data-pg="configs"><span data-i="server"></span>کانفیگ‌ها<span class="cnt" id="nCfg">0</span></a>
     <a data-pg="subs"><span data-i="link"></span>سابسکریپشن‌ها<span class="cnt" id="nSub">0</span></a>
     <a data-pg="routing"><span data-i="route"></span>مسیریابی سایت‌ها</a>
+    <a data-pg="privacy"><span data-i="shield"></span>حریم خصوصی</a>
     <a data-pg="settings"><span data-i="gear"></span>تنظیمات</a>
   </nav>
   <div class="side-foot">
@@ -74,6 +75,57 @@
     <div class="tester"><input class="input" id="testHost" placeholder="مثلاً digikala.ir یا https://youtube.com/watch"><span class="chip" id="testRes">—</span></div></div>
 </section>
 
+<!-- PRIVACY -->
+<section class="pg" id="pg-privacy">
+  <div class="pghd"><div><h1>حریم خصوصی</h1><p>جعل موقعیت (GPS) و جلوگیری از نشت WebRTC</p></div></div>
+
+  <div class="card" style="margin-bottom:14px">
+    <h3>جعل موقعیت مکانی (GPS Spoofing)</h3>
+    <div class="seg" id="geoSeg">
+      <button data-g="off">خاموش</button>
+      <button data-g="auto">خودکار · مطابق سرور کانفیگ</button>
+      <button data-g="manual">دستی</button>
+    </div>
+    <div class="hint" id="geoHint" style="margin-top:8px"></div>
+
+    <div id="geoAutoBox" style="display:none;margin-top:14px">
+      <div class="row" style="padding:10px 14px">
+        <span class="ico chip pri" id="geoIco"></span>
+        <div class="nm"><b id="geoTitle"></b><span id="geoSub"></span></div>
+        <button class="btn sm" id="geoRetry"><span data-i="refresh"></span>تشخیص دوباره</button>
+      </div>
+    </div>
+
+    <div id="geoManualBox" style="display:none;margin-top:14px">
+      <div class="grid2" style="grid-template-columns:2fr 1fr 1fr">
+        <div class="fld" style="margin:0"><label>شهر آماده</label><select class="input" id="cityPick"></select></div>
+        <div class="fld" style="margin:0"><label>عرض جغرافیایی (lat)</label><input class="input ltr" id="geoLat" type="number" step="any" min="-90" max="90"></div>
+        <div class="fld" style="margin:0"><label>طول جغرافیایی (lon)</label><input class="input ltr" id="geoLon" type="number" step="any" min="-180" max="180"></div>
+      </div>
+      <label style="display:flex;gap:10px;align-items:center;margin-top:12px"><span class="tgl"><input type="checkbox" id="geoAlways"><span></span></span>حتی وقتی به VPN وصل نیستم هم اعمال شود</label>
+    </div>
+
+    <div class="hint" style="margin-top:12px">سایت‌ها همین مکان را بدون پرسیدن مجوز از شما دریافت می‌کنند و کمی نوسان طبیعی (چند متر) دارد. در حالت خودکار، تا زمانی که مکان سرور مشخص نشده، مکان واقعی شما هیچ‌وقت به سایت‌ها داده نمی‌شود. فقط موقعیت GPS مرورگر عوض می‌شود؛ منطقهٔ زمانی و زبان سیستم تغییری نمی‌کنند.</div>
+  </div>
+
+  <div class="card">
+    <h3>محافظت WebRTC</h3>
+    <div class="seg" id="rtcSeg">
+      <button data-r="off">خاموش</button>
+      <button data-r="auto">محافظت هنگام اتصال</button>
+      <button data-r="block">مسدودسازی کامل</button>
+    </div>
+    <div class="hint" id="rtcHint" style="margin-top:8px"></div>
+    <div class="row" style="padding:10px 14px;margin-top:12px">
+      <span class="ico chip" id="rtcIco"></span>
+      <div class="nm"><b id="rtcTitle"></b><span id="rtcSub"></span></div>
+      <button class="btn sm" id="rtcTest"><span data-i="activity"></span>تست نشت WebRTC</button>
+    </div>
+    <div id="rtcRes" style="margin-top:10px"></div>
+    <div class="hint" style="margin-top:10px">در حالت «محافظت»، تا وقتی وصل هستید مرورگر فقط اجازهٔ ترافیک WebRTC از مسیر پروکسی را دارد؛ پس IP واقعی و IP شبکهٔ محلی از طریق STUN/ICE فاش نمی‌شود. در حالت «مسدودسازی کامل» علاوه بر آن، RTCPeerConnection در صفحات غیرفعال می‌شود (تماس تصویری/صوتی تحت وب کار نمی‌کند). با قطع اتصال، تنظیم قبلی مرورگر برمی‌گردد.</div>
+  </div>
+</section>
+
 <!-- SETTINGS -->
 <section class="pg" id="pg-settings">
   <div class="pghd"><div><h1>تنظیمات</h1><p>ظاهر و رفتار افزونه</p></div></div>
@@ -86,7 +138,7 @@
       <div class="fld" style="grid-column:1/-1"><label>آدرس تست تأخیر (اختیاری)</label><input class="input ltr" id="testUrl" placeholder="http://cp.cloudflare.com/generate_204"><span class="hint">فقط http. خالی = آدرس‌های پیش‌فرض Cloudflare و Google.</span></div>
     </div></div>
   <div class="card" style="margin-top:14px"><h3>دربارهٔ SAVpn</h3>
-    <div class="hint">نسخهٔ 1.2.0 · موتور: Xray-core (جداگانه دانلود می‌شود). داده‌ای به سرور دیگری ارسال نمی‌شود؛ کانفیگ‌ها فقط روی دستگاه شما ذخیره می‌شوند.</div>
+    <div class="hint">نسخهٔ 1.3.0 · موتور: Xray-core (جداگانه دانلود می‌شود). کانفیگ‌ها فقط روی دستگاه شما ذخیره می‌شوند. تنها استثنا: در حالت «جعل موقعیت خودکار» یک درخواست از مسیر VPN به سرویس تشخیص مکان IP (ipwho.is، در صورت خطا ipapi.co و geojs.io) فرستاده می‌شود تا مکان سرور مشخص شود؛ آن سرویس فقط IP سرور VPN را می‌بیند.</div>
     <div style="margin-top:8px;font-weight:500">© 2026 Sadroddin Aghaei — کلیهٔ حقوق محفوظ است.</div></div>
 </section>
 

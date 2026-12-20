@@ -27,6 +27,8 @@ const P = {
   chevron: '<path d="M6 9l6 6 6-6"/>',
   copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>',
   play: '<path d="M6 4l14 8-14 8z"/>',
+  pin: '<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+  shield: '<path d="M12 3l8 3v6c0 4.5-3.2 8.2-8 9.5-4.8-1.3-8-5-8-9.5V6z"/><path d="M9 12l2 2 4-4"/>',
 };
 export const icon = (n) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${P[n] || ''}</svg>`;
 export const LOGO = `<svg class="logo" viewBox="0 0 48 48"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f8cff"/><stop offset="1" stop-color="#7c5cff"/></linearGradient></defs><rect width="48" height="48" rx="13" fill="url(#g)"/><path d="M24 9l12 4.5v9.8c0 7-4.8 12.4-12 15.2-7.2-2.8-12-8.2-12-15.2v-9.8z" fill="#fff"/><path d="M17.5 21.5L24 31l6.5-9.5" fill="none" stroke="#5a6cff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;

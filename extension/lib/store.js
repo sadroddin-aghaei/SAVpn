@@ -7,6 +7,9 @@ export const DEFAULTS = {
   mode: 'all', proxyList: '',
   bypassList: '# سایت‌های ایرانی مستقیم باز شوند\nir\n',
   socksPort: 10808, testUrl: '', autoUpdate: 6, theme: 'dark',
+  geoMode: 'off',            // 'off' | 'auto' (match the connected server's location) | 'manual'
+  geoManual: { lat: null, lon: null, label: '' }, geoAlways: false,
+  webrtc: 'auto',            // 'off' | 'auto' (no leaks while connected) | 'block' (disable WebRTC while connected)
 };
 // proxyList / bypassList in the returned object are DERIVED from the enabled lists (legacy keys only used for migration)
 export async function load() {

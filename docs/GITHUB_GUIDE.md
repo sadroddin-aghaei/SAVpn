@@ -30,7 +30,7 @@ cd مسیر/SAVpn
 
 git init
 git add .
-git commit -m "feat: SAVpn v1.2.0 - initial release"
+git commit -m "feat: SAVpn v1.3.0 - initial release"
 git branch -M main
 git remote add origin https://github.com/USERNAME/SAVpn.git
 git push -u origin main
@@ -45,7 +45,7 @@ git push -u origin main
 بعد از موفقیت، صفحهٔ مخزن را رفرش کنید؛ README با تصاویر نمایش داده می‌شود.
 
 ## ۴) جایگزینی USERNAME در README
-نام کاربری (`sadroddin-aghaei`) و ایمیل قبلاً در `README.md`، `PRIVACY.md` و `store/LISTING.md` جایگذاری شده‌اند. سپس:
+در `README.md` عبارت `<USERNAME>` را با نام کاربری خودتان عوض کنید، سپس:
 ```bash
 git add README.md
 git commit -m "docs: set repository URL"
@@ -60,14 +60,14 @@ git push
 ## ۶) انتشار نسخه (Release) با فایل zip آماده
 **روش خودکار (پیشنهادی):** workflow این پروژه با تگ کار می‌کند.
 ```bash
-git tag v1.2.0
-git push origin v1.2.0
+git tag v1.3.0
+git push origin v1.3.0
 ```
-بعد از ~۱ دقیقه در تب **Actions** اجرای workflow را می‌بینید و در **Releases** فایل `SAVpn-v1.2.0.zip` ظاهر می‌شود.
+بعد از ~۱ دقیقه در تب **Actions** اجرای workflow را می‌بینید و در **Releases** فایل `SAVpn-v1.3.0.zip` ظاهر می‌شود.
 
 > اگر خطای دسترسی داد: Settings ← Actions ← General ← Workflow permissions ← **Read and write permissions** ← Save، و دوباره تگ بزنید.
 
-**روش دستی:** Releases ← *Draft a new release* ← یک تگ (مثلاً `v1.2.0`) بسازید ← فایل zip را بکشید و رها کنید ← Publish.
+**روش دستی:** Releases ← *Draft a new release* ← یک تگ (مثلاً `v1.3.0`) بسازید ← فایل zip را بکشید و رها کنید ← Publish.
 
 ## ۷) آپدیت‌های بعدی
 هر بار که کدی را تغییر دادید:

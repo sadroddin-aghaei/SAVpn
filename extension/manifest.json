@@ -1,20 +1,18 @@
 {
   "manifest_version": 3,
   "name": "SAVpn",
-  "version": "1.2.1",
-  "description": "Xray-powered proxy for your browser: subscriptions, configs, per-site routing lists.",
-  "author": "Sadroddin Aghaei",
-  "minimum_chrome_version": "110",
+  "version": "1.3.0",
+  "description": "Xray-powered proxy for your browser: subscriptions, configs, per-site routing lists, GPS spoofing and WebRTC leak protection.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEApmqZjOuT4ruiXET5IE8XXhbq+fNoO6gNkkxxGageKkBELAkLNk4XMyJyROhnYLbTP24ben77Y3FsFy39e9w4wdAZutejwLzThDH/5jzhKc6K/N1cqTr0y5kzjfQVSK9xjXhecj8BeCGPj+OuUHPd/I+C5Gm63eYX4o4uzTcdbesBpdnb/dxZ1BOASkJF57+c8jD/gJjPe6EOyxUYdb+MrxtTIHH1QqOwdFAvd3XYTl0nR4bJGKdL4g9mIBtpO9DbbDy48y6fXqv1d8X3XwhVDe+cKprRm8n8Y0FTTOC5IyrXwRXCvMKej78fYg1JyZSXlG+KgIddsm2Q2O70PlVwkwIDAQAB",
   "permissions": [
     "proxy",
     "storage",
     "nativeMessaging",
     "alarms",
-    "activeTab"
+    "privacy"
   ],
-  "optional_host_permissions": [
-    "http://*/*",
-    "https://*/*"
+  "host_permissions": [
+    "<all_urls>"
   ],
   "background": {
     "service_worker": "background.js",
@@ -34,5 +32,33 @@
     "16": "icons/16.png",
     "48": "icons/48.png",
     "128": "icons/128.png"
-  }
+  },
+  "minimum_chrome_version": "111",
+  "content_scripts": [
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "content/spoof-main.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": true,
+      "match_about_blank": true,
+      "match_origin_as_fallback": true,
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "content/spoof-bridge.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": true,
+      "match_about_blank": true,
+      "match_origin_as_fallback": true
+    }
+  ]
 }

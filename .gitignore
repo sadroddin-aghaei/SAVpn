@@ -21,10 +21,3 @@ dist/
 *.pem
 *.key
 subscriptions.txt
-
-dist/
-host/run/
-host/xray/
-host/*.bat
-host/*.sh
-host/com.savpn.host.json

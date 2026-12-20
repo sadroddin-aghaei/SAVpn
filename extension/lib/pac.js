@@ -21,10 +21,14 @@ function matchList(host, list) {
   }
   return false;
 }
+// IP-geolocation services: always proxied while geoMode = auto, so they report the EXIT ip, not the real one
+export const GEO_HOSTS = ['ipwho.is', 'ipapi.co', 'get.geojs.io'];
+
 // mirrors the PAC below; used by the UI to show where a site goes
-export function route(host, { mode, proxyList, bypassList }) {
+export function route(host, { mode, proxyList, bypassList, geoMode }) {
   host = (host || '').toLowerCase();
   if (!host.includes('.') || PRIVATE.test(host)) return 'DIRECT';
+  if (geoMode === 'auto' && GEO_HOSTS.includes(host)) return 'VPN';
   if (matchList(host, normalize(bypassList))) return 'DIRECT';
   if (mode === 'only') return matchList(host, normalize(proxyList)) ? 'VPN' : 'DIRECT';
   return 'VPN';
@@ -32,7 +36,7 @@ export function route(host, { mode, proxyList, bypassList }) {
 
 // mode "all":  everything via proxy, except bypassList (direct)
 // mode "only": only proxyList via proxy, everything else direct (bypassList still wins)
-export function buildPac({ mode, proxyList, bypassList, socksPort }) {
+export function buildPac({ mode, proxyList, bypassList, socksPort, geoMode }) {
   const P = `SOCKS5 127.0.0.1:${socksPort}; SOCKS 127.0.0.1:${socksPort}`;
   return `function FindProxyForURL(url, host) {
   host = host.toLowerCase();
@@ -40,6 +44,7 @@ export function buildPac({ mode, proxyList, bypassList, socksPort }) {
   var bypass = ${JSON.stringify(normalize(bypassList))};
   var only = ${JSON.stringify(normalize(proxyList))};
   var mode = ${JSON.stringify(mode)};
+  var geo = ${JSON.stringify(geoMode === 'auto' ? GEO_HOSTS : [])};
   function m(list) {
     for (var i = 0; i < list.length; i++) {
       var d = list[i];
@@ -49,6 +54,7 @@ export function buildPac({ mode, proxyList, bypassList, socksPort }) {
     return false;
   }
   if (isPlainHostName(host) || host === "localhost" || /^(127\\.|10\\.|192\\.168\\.|169\\.254\\.|172\\.(1[6-9]|2[0-9]|3[01])\\.)/.test(host)) return D;
+  for (var g = 0; g < geo.length; g++) if (host === geo[g]) return P;
   if (m(bypass)) return D;
   if (mode === "only") return m(only) ? P : D;
   return P;

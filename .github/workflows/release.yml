@@ -1,6 +1,6 @@
 name: Release
 
-# Push a tag like v1.2.0 and a ready-to-use zip is attached to a GitHub Release.
+# Push a tag like v1.3.0 and a ready-to-use zip is attached to a GitHub Release.
 on:
   push:
     tags: ['v*']

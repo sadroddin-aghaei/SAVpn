@@ -1,11 +1,12 @@
 // © 2026 Sadroddin Aghaei. All rights reserved.
 import { parseLink, parseMany } from './lib/parse.js';
 import { load, save } from './lib/store.js';
-import { toEntry, updateSub, updateAll, ensureOrigin } from './lib/subs.js';
+import { toEntry, updateSub, updateAll } from './lib/subs.js';
 import { normalize, route } from './lib/pac.js';
 import { icon, LOGO } from './lib/icons.js';
 import { h, errText, toast, ago, initTheme, setTheme, THEMES } from './lib/ui.js';
 import { sha } from './lib/store.js';
+import { CITIES, validCoords, computeSpoof } from './lib/geo.js';
 
 const $ = (id) => document.getElementById(id);
 const send = (m) => chrome.runtime.sendMessage(m);
@@ -113,8 +114,8 @@ function renderSubs() {
       h('span', { class: 'chip', textContent: (sub.count ?? 0) + ' کانفیگ' }),
       h('span', { class: 'mut small', textContent: 'بروزرسانی: ' + ago(sub.updated) }),
       h('button', { class: 'btn sm icon', title: 'بروزرسانی', html: icon('refresh'), onclick: async (e) => {
-        const btn = e.currentTarget; btn.disabled = true;
-        try { await ensureOrigin(sub.url); toast((await updateSub(sub)) + ' کانفیگ دریافت شد', 'ok'); } catch (er) { toast(errText(er), 'bad'); }
+        e.currentTarget.disabled = true;
+        try { toast((await updateSub(sub)) + ' کانفیگ دریافت شد', 'ok'); } catch (er) { toast(errText(er), 'bad'); }
         await reload(); } }),
       h('button', { class: 'btn sm icon ghost danger', title: 'حذف سابسکریپشن و کانفیگ‌هایش', html: icon('trash'), onclick: async () => {
         const x = await load(); await save({ subs: x.subs.filter((q) => q.id !== sub.id), configs: x.configs.filter((c) => c.subId !== sub.id) }); await reload(); } })));
@@ -124,8 +125,6 @@ $('addSub').onclick = async () => {
   const url = $('subUrl').value.trim();
   if (!/^https?:\/\//i.test(url)) return toast('لینک نامعتبر است', 'bad');
   $('addSub').disabled = true;
-  try { if (!(await ensureOrigin(url))) { $('addSub').disabled = false; return toast('برای دریافت سابسکریپشن، اجازهٔ دسترسی به این آدرس لازم است', 'bad'); } }
-  catch { $('addSub').disabled = false; return toast('لینک نامعتبر است', 'bad'); }
   const sub = { id: await sha(url), url, name: $('subName').value.trim() };
   const x = await load();
   if (!x.subs.some((q) => q.id === sub.id)) await save({ subs: [...x.subs, sub] });
@@ -218,6 +217,104 @@ function testRoute() {
 }
 $('testHost').oninput = testRoute;
 
+// ---------- privacy (GPS spoof + WebRTC) ----------
+const GEO_HINT = {
+  off: 'مرورگر مکان واقعی شما را به سایت‌ها می‌دهد (با پرسیدن مجوز، مثل همیشه).',
+  auto: 'بعد از اتصال، مکان سرور کانفیگ (از روی IP خروجی) به‌عنوان GPS شما به سایت‌ها داده می‌شود؛ هر کانفیگ = مکان خودش.',
+  manual: 'مختصات دلخواه شما به سایت‌ها داده می‌شود.',
+};
+const RTC_HINT = {
+  off: 'هیچ تغییری در WebRTC داده نمی‌شود؛ ممکن است IP واقعی شما فاش شود.',
+  auto: 'تا وقتی به کانفیگ وصل هستید، WebRTC فقط از مسیر پروکسی کار می‌کند و چیزی نشت نمی‌کند.',
+  block: 'تا وقتی وصل هستید WebRTC به‌کلی غیرفعال است (بیشترین امنیت).',
+};
+async function savePriv(o) { await save(o); await send({ type: 'privacy' }); [st, s] = await Promise.all([load(), send({ type: 'status' })]); renderPrivacy(); }
+function renderPrivacy() {
+  document.querySelectorAll('#geoSeg button').forEach((b) => b.classList.toggle('on', b.dataset.g === st.geoMode));
+  document.querySelectorAll('#rtcSeg button').forEach((b) => b.classList.toggle('on', b.dataset.r === st.webrtc));
+  $('geoHint').textContent = GEO_HINT[st.geoMode]; $('rtcHint').textContent = RTC_HINT[st.webrtc];
+  $('geoAutoBox').style.display = st.geoMode === 'auto' ? '' : 'none';
+  $('geoManualBox').style.display = st.geoMode === 'manual' ? '' : 'none';
+
+  // auto: what did we learn about the connected server?
+  const ex = s.exit, ico = $('geoIco'), title = $('geoTitle'), sub = $('geoSub');
+  ico.innerHTML = icon('pin'); $('geoRetry').disabled = !s.connected; sub.style.direction = ''; $('rtcSub').style.direction = '';
+  if (!s.connected) { title.textContent = 'متصل نیستید'; sub.textContent = 'بعد از اتصال، مکان سرور تشخیص داده می‌شود. تا آن موقع مکان واقعی استفاده می‌شود.'; ico.className = 'ico chip'; }
+  else if (!ex || ex.status === 'pending') { title.textContent = 'در حال تشخیص مکان سرور…'; sub.textContent = 'تا مشخص شدن مکان، درخواست‌های مکان‌یابی رد می‌شوند.'; ico.className = 'ico chip'; }
+  else if (ex.status === 'fail') { title.textContent = 'تشخیص مکان ناموفق بود'; sub.textContent = ex.error + ' — مکان واقعی شما فاش نمی‌شود (درخواست‌ها رد می‌شوند). «تشخیص دوباره» یا حالت دستی.'; ico.className = 'ico chip bad'; }
+  else { title.textContent = [ex.city, ex.country].filter(Boolean).join('، ') || 'مکان سرور'; sub.textContent = `${ex.lat.toFixed(4)}, ${ex.lon.toFixed(4)} · IP ${ex.ip}${ex.tz ? ' · ' + ex.tz : ''}`; sub.style.direction = 'ltr'; ico.className = 'ico chip ok'; }
+
+  // manual fields (don't clobber while typing)
+  const m = st.geoManual || {};
+  if (document.activeElement !== $('geoLat')) $('geoLat').value = m.lat ?? '';
+  if (document.activeElement !== $('geoLon')) $('geoLon').value = m.lon ?? '';
+  $('geoAlways').checked = !!st.geoAlways;
+  const pick = $('cityPick'); if (!pick.options.length) {
+    pick.append(h('option', { value: '', textContent: '— انتخاب شهر —' }), ...CITIES.map((c, i) => h('option', { value: i, textContent: c[0] })));
+  }
+  pick.value = String(Math.max(-1, CITIES.findIndex((c) => c[0] === m.label))).replace('-1', '');
+
+  // WebRTC status
+  const ri = $('rtcIco'); ri.innerHTML = icon('shield');
+  const lv = s.rtc && s.rtc.level;
+  if (st.webrtc === 'off') { $('rtcTitle').textContent = 'محافظت خاموش است'; $('rtcSub').textContent = ''; ri.className = 'ico chip warn'; }
+  else if (!s.connected) { $('rtcTitle').textContent = 'هنگام اتصال فعال می‌شود'; $('rtcSub').textContent = 'اکنون متصل نیستید و تنظیم مرورگر دست‌نخورده است.'; ri.className = 'ico chip'; }
+  else if (lv === 'controlled_by_this_extension') { $('rtcTitle').textContent = st.webrtc === 'block' ? 'فعال · WebRTC مسدود است' : 'فعال · فقط از مسیر پروکسی'; $('rtcSub').textContent = 'disable_non_proxied_udp'; $('rtcSub').style.direction = 'ltr'; ri.className = 'ico chip ok'; }
+  else if (lv === 'controlled_by_other_extensions') { $('rtcTitle').textContent = 'افزونهٔ دیگری WebRTC را کنترل می‌کند'; $('rtcSub').textContent = 'افزونه‌های مشابه (مثل WebRTC Leak Prevent) را غیرفعال کنید تا SAVpn اعمال شود.'; ri.className = 'ico chip bad'; }
+  else { $('rtcTitle').textContent = 'اعمال نشد'; $('rtcSub').textContent = 'مرورگر یا سیاست سازمانی اجازهٔ تغییر WebRTC را نمی‌دهد.'; ri.className = 'ico chip bad'; }
+}
+document.querySelectorAll('#geoSeg button').forEach((b) => (b.onclick = () => savePriv({ geoMode: b.dataset.g })));
+document.querySelectorAll('#rtcSeg button').forEach((b) => (b.onclick = () => savePriv({ webrtc: b.dataset.r })));
+$('geoRetry').onclick = async () => { $('geoRetry').disabled = true; const r = await send({ type: 'geo-refresh' }); if (!r.ok) toast(r.error, 'bad'); [st, s] = await Promise.all([load(), send({ type: 'status' })]); renderPrivacy(); };
+$('geoAlways').onchange = (e) => savePriv({ geoAlways: e.target.checked });
+$('cityPick').onchange = (e) => { const c = CITIES[e.target.value]; if (c) savePriv({ geoManual: { lat: c[1], lon: c[2], label: c[0] } }); };
+const saveCoords = () => {
+  const lat = $('geoLat').value.trim(), lon = $('geoLon').value.trim();
+  if (!validCoords(+lat, +lon) || lat === '' || lon === '') return toast('مختصات معتبر نیست (lat بین ‎−90 تا 90 و lon بین ‎−180 تا 180)', 'bad');
+  savePriv({ geoManual: { lat: +lat, lon: +lon, label: '' } }); toast('ذخیره شد', 'ok');
+};
+$('geoLat').onchange = $('geoLon').onchange = saveCoords;
+
+// Real leak test: gather ICE candidates in this browser profile and flag anything that is not the exit IP.
+const PRIV4 = /^(10\.|127\.|169\.254\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/;
+async function rtcLeakTest() {
+  const out = []; const exitIp = s.connected && s.exit && s.exit.status === 'ok' ? s.exit.ip : null;
+  let pc;
+  try { pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }] }); }
+  catch (e) { return { blocked: true, out }; }
+  pc.createDataChannel('t');
+  const seen = new Set();
+  await new Promise((done) => {
+    const t = setTimeout(done, 5000);
+    pc.onicecandidate = (ev) => {
+      if (!ev.candidate) { clearTimeout(t); return done(); }
+      const p = ev.candidate.candidate.split(' '); const ip = p[4], typ = p[7];
+      if (!ip || seen.has(ip + typ)) return; seen.add(ip + typ);
+      const mdns = /\.local$/i.test(ip), priv = PRIV4.test(ip) || /^(fe80|fc|fd)/i.test(ip);
+      let verdict = 'ok', why = '';
+      if (mdns) why = 'نام ناشناس mDNS (امن)';
+      else if (typ === 'host') { verdict = 'bad'; why = priv ? 'IP شبکهٔ محلی فاش شد' : 'IP عمومی دستگاه فاش شد'; }
+      else if (typ === 'srflx') { if (exitIp && ip === exitIp) why = 'IP خروجی VPN'; else { verdict = 'bad'; why = exitIp ? 'IP عمومی غیر از IP سرور VPN' : 'IP عمومی (مطابقت با VPN بررسی نشد)'; if (!exitIp) verdict = 'warn'; } }
+      else why = 'relay';
+      out.push({ ip, typ, verdict, why });
+    };
+    pc.createOffer().then((o) => pc.setLocalDescription(o)).catch(done);
+  });
+  pc.close(); return { blocked: false, out };
+}
+$('rtcTest').onclick = async () => {
+  const btn = $('rtcTest'), box = $('rtcRes'); btn.disabled = true; box.replaceChildren(h('span', { class: 'chip', textContent: 'در حال تست… (تا ۵ ثانیه)' }));
+  const r = await rtcLeakTest(); btn.disabled = false; box.replaceChildren();
+  const leaks = r.out.filter((x) => x.verdict === 'bad').length;
+  if (r.blocked) box.append(h('span', { class: 'chip ok', html: icon('check') + ' WebRTC مسدود است؛ نشتی وجود ندارد' }));
+  else if (!r.out.length) box.append(h('span', { class: 'chip ok', html: icon('check') + ' هیچ candidate‌ای ساخته نشد؛ نشتی دیده نشد' }));
+  else {
+    box.append(h('span', { class: 'chip ' + (leaks ? 'bad' : 'ok'), html: icon(leaks ? 'alert' : 'check') + (leaks ? ` ${leaks} مورد نشت` : ' نشتی دیده نشد') }));
+    for (const x of r.out) box.append(h('div', { class: 'row', style: 'margin-top:6px;padding:8px 12px' }, h('span', { class: 'badge', textContent: x.typ }), h('div', { class: 'nm' }, h('b', { class: 'ltr', textContent: x.ip }), h('span', { textContent: x.why })), h('span', { class: 'chip ' + x.verdict, textContent: x.verdict === 'ok' ? 'امن' : x.verdict === 'warn' ? 'بررسی' : 'نشت' })));
+  }
+  if (!s.connected) box.append(h('div', { class: 'hint', style: 'margin-top:6px', textContent: 'توجه: اکنون به VPN وصل نیستید؛ برای تست درست، اول متصل شوید.' }));
+};
+
 // ---------- settings ----------
 function renderSettings() {
   $('socksPort').value = st.socksPort; $('autoUpdate').value = String(st.autoUpdate); $('testUrl').value = st.testUrl;
@@ -238,14 +335,14 @@ function renderLive() {
 }
 async function reload() {
   [st, s] = await Promise.all([load(), send({ type: 'status' })]);
-  renderConfigs(); renderSubs(); renderRouting(); renderSettings(); renderLive();
+  renderConfigs(); renderSubs(); renderRouting(); renderPrivacy(); renderSettings(); renderLive();
 }
 (async () => {
   await initTheme(); showPage(); await reload();
   let last = '';
   setInterval(async () => {
     s = await send({ type: 'status' });
-    const k = s.connected + ':' + s.configId; renderLive();
-    if (k !== last) { last = k; st = await load(); renderConfigs(); }
+    const k = [s.connected, s.configId, s.exit && s.exit.status, s.rtc && s.rtc.level].join(':'); renderLive();
+    if (k !== last) { last = k; st = await load(); renderConfigs(); renderPrivacy(); }
   }, 2000);
 })();

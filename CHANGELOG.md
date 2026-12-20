@@ -1,10 +1,9 @@
 # Changelog
 
-## 1.2.1 — store-ready
-- Removed the blanket `<all_urls>` host permission. Subscription URLs are now fetched with an **optional** permission requested only for that URL's origin; the current site is read through `activeTab`.
-- Removed the fixed `key` from the shipped manifest (stores assign their own ID). `build.py` makes the store zip; `build.py --dev` keeps the fixed dev ID.
-- `install.py` accepts store extension IDs (`--ext-id` or `store_ids.txt`) so the native helper trusts the store build.
-- Added PRIVACY.md and store listing assets.
+## 1.3.0
+- **GPS spoofing:** `navigator.geolocation` (getCurrentPosition / watchPosition / Permissions) returns a fake position. Modes: Off, **Auto** (location of the connected server, looked up through the proxy), Manual (lat/lon or city preset). Fail-closed: while the server location is unknown the real position is never handed out.
+- **WebRTC leak protection:** while connected the browser's WebRTC IP policy is set to `disable_non_proxied_udp` (restored on disconnect); optional full block; conflict detection with other extensions; built-in WebRTC leak test.
+- Privacy tab in settings + quick controls in the popup. New permission: `privacy`. Requires Chrome/Edge 111+.
 
 ## 1.2.0
 - **Multiple routing lists:** create any number of named VPN lists and direct lists, enable/disable each one independently, rename, duplicate, delete.

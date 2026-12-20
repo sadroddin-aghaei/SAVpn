@@ -24,6 +24,8 @@ vless · vmess · trojan · shadowsocks &nbsp;|&nbsp; Reality · WS · gRPC · X
   - هر تعداد لیست با نام دلخواه بسازید و **هر لیست را جداگانه فعال/غیرفعال** کنید.
   - قالب‌های آماده (گوگل/یوتیوب، تلگرام، شبکه‌های اجتماعی، هوش مصنوعی، توسعه‌دهندگان، سایت‌های ایرانی…)، ورودی/خروجی JSON.
   - کنترل سه‌حالته برای سایت فعلی (پیش‌فرض / مستقیم / VPN) از داخل پاپ‌آپ.
+- **جعل موقعیت GPS (جدید در 1.3):** مکان جغرافیایی مرورگر (`navigator.geolocation`) با مکان **سرورِ کانفیگ متصل** یکی می‌شود (خودکار از روی IP خروجی) یا مختصات دلخواه بدهید. بدون پرسیدن مجوز، با نوسان طبیعی چند متری؛ تا مشخص نشدن مکان سرور، مکان واقعی هرگز فاش نمی‌شود.
+- **جلوگیری از نشت WebRTC (جدید در 1.3):** هنگام اتصال، سیاست `disable_non_proxied_udp` مرورگر اعمال می‌شود تا IP واقعی و IP شبکهٔ محلی از طریق STUN/ICE نشت نکند؛ حالت «مسدودسازی کامل» هم هست. با قطع اتصال، تنظیم قبلی مرورگر برمی‌گردد. دکمهٔ «تست نشت WebRTC» داخل تنظیمات.
 - **بررسی خودکار بعد از اتصال** و نمایش علت (لاگ xray) اگر ترافیک رد نشد.
 - **تم‌ها:** تیره، **OLED** (مشکی خالص)، روشن، خودکار؛ فونت وزیرمتن؛ رابط فارسی راست‌چین.
 - بدون تلمتری؛ همهٔ اطلاعات فقط روی دستگاه شما ذخیره می‌شود.
@@ -56,16 +58,15 @@ vless · vmess · trojan · shadowsocks &nbsp;|&nbsp; Reality · WS · gRPC · X
 پیش‌نیاز: **Python 3.8+** (و اینترنت برای دانلود Xray).
 
 ```bash
-git clone https://github.com/sadroddin-aghaei/SAVpn.git
+git clone https://github.com/<USERNAME>/SAVpn.git
 cd SAVpn
 python install.py
 ```
 
 سپس در مرورگر:
 
-1. اول `python build.py --dev` را بزنید (پوشهٔ `dist/SAVpn-dev` با شناسهٔ ثابت ساخته می‌شود).
-2. `chrome://extensions` (یا `edge://extensions`) را باز کنید، **Developer mode** را روشن کنید و **Load unpacked** را بزنید و پوشهٔ **`dist/SAVpn-dev`** را انتخاب کنید.
-   - اگر افزونه را از فروشگاه نصب کرده‌اید: شناسهٔ آن را از صفحهٔ افزونه‌ها بردارید و `python install.py --no-xray --ext-id <ID>` بزنید.
+1. `chrome://extensions` (یا `edge://extensions`) را باز کنید و **Developer mode** را روشن کنید.
+2. **Load unpacked** را بزنید و پوشهٔ **`extension`** را انتخاب کنید.
 3. روی آیکن SAVpn کلیک کنید ← ⚙ ← یک سابسکریپشن یا کانفیگ اضافه کنید ← اتصال.
 
 > شناسهٔ افزونه ثابت است (`aejbfpmdppnlfmemlccjdjnnblihnnej`)، پس هلپر خودکار مجاز می‌شود و نیازی به تنظیم دستی نیست.
@@ -81,6 +82,13 @@ python install.py
 
 - لیست‌های مستقیم همیشه اولویت دارند. هر خط یک دامنه؛ زیردامنه‌ها خودکار شامل می‌شوند؛ `*.example.*` و توضیح با `#` پشتیبانی می‌شود.
 - شبکهٔ محلی (`localhost`، `192.168.x.x` …) همیشه مستقیم است.
+
+## 🕵️ حریم خصوصی: GPS و WebRTC
+
+- **GPS خودکار:** بعد از اتصال، یک درخواست از مسیر VPN به ipwho.is (در صورت خطا ipapi.co / get.geojs.io) فرستاده می‌شود؛ آن سرویس فقط IP سرور VPN را می‌بیند و مختصات سرور را برمی‌گرداند. فقط در همین حالت این سه دامنه همیشه از VPN می‌روند. حالت «دستی» و «خاموش» هیچ درخواستی نمی‌فرستند.
+- **محدودیت‌ها:** فقط `navigator.geolocation` تغییر می‌کند؛ منطقهٔ زمانی، زبان و ساعت سیستم همان می‌مانند و سایت‌های سخت‌گیر می‌توانند ناهماهنگی را ببینند. جعل در فریم‌ها و صفحات `http/https` انجام می‌شود (نه صفحات داخلی مرورگر مثل `chrome://`).
+- **WebRTC:** تنظیم مرورگر برای کل پروفایل اعمال می‌شود، نه فقط یک تب. اگر افزونهٔ دیگری WebRTC را کنترل کند، SAVpn هشدار می‌دهد و باید آن افزونه غیرفعال شود.
+- نیازمند Chrome/Edge 111 یا بالاتر.
 
 ## 🛠 رفع اشکال
 
@@ -98,7 +106,7 @@ python install.py
 
 ## 📦 انتشار نسخه
 
-با زدن تگ (`git tag v1.2.0 && git push origin v1.2.0`) workflow گیت‌هاب یک فایل zip آمادهٔ نصب در بخش Releases می‌سازد. راهنمای کامل آپلود: [`docs/GITHUB_GUIDE.md`](docs/GITHUB_GUIDE.md)
+با زدن تگ (`git tag v1.3.0 && git push origin v1.3.0`) workflow گیت‌هاب یک فایل zip آمادهٔ نصب در بخش Releases می‌سازد. راهنمای کامل آپلود: [`docs/GITHUB_GUIDE.md`](docs/GITHUB_GUIDE.md)
 
 ## ⚖️ حقوق
 
@@ -110,6 +118,6 @@ python install.py
 
 ### English summary
 
-SAVpn is a Chrome/Edge/Brave extension that routes **browser traffic** through your vless/vmess/trojan/shadowsocks configs using [Xray-core](https://github.com/XTLS/Xray-core). Import configs or subscription links, test real delay, connect in one click, and control routing with **multiple named VPN/direct lists that can be enabled or disabled individually**. Dark / OLED / Light themes. Xray runs through a small Python native-messaging host (`python install.py` downloads Xray and registers it). No telemetry.
+SAVpn is a Chrome/Edge/Brave extension that routes **browser traffic** through your vless/vmess/trojan/shadowsocks configs using [Xray-core](https://github.com/XTLS/Xray-core). Import configs or subscription links, test real delay, connect in one click, and control routing with **multiple named VPN/direct lists that can be enabled or disabled individually**. New in 1.3: **GPS (geolocation) spoofing** that follows the connected server's location (or a manual position) and **WebRTC leak protection** applied while connected. Dark / OLED / Light themes. Xray runs through a small Python native-messaging host (`python install.py` downloads Xray and registers it). No telemetry.
 
 Copyright © 2026 Sadroddin Aghaei. All rights reserved.

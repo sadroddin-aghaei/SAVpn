@@ -4,6 +4,7 @@ import { icon, LOGO } from './lib/icons.js';
 import { h, errText, initTheme, cycleTheme, THEMES } from './lib/ui.js';
 import { route } from './lib/pac.js';
 import { siteState, setSite } from './lib/lists.js';
+import { validCoords } from './lib/geo.js';
 
 const $ = (id) => document.getElementById(id);
 const send = (m) => chrome.runtime.sendMessage(m);
@@ -90,10 +91,29 @@ function renderRouting() {
   });
 }
 
+function renderPrivacy() {
+  document.querySelectorAll('#geoSeg button').forEach((b) => b.classList.toggle('on', b.dataset.g === st.geoMode));
+  document.querySelectorAll('#rtcSeg button').forEach((b) => b.classList.toggle('on', b.dataset.r === st.webrtc));
+  const hint = $('privHint'); let text = '', cls = '';
+  const ex = s.exit, m = st.geoManual || {};
+  if (s.connected && s.rtc && s.rtc.level === 'controlled_by_other_extensions' && st.webrtc !== 'off') { text = 'افزونهٔ دیگری WebRTC را کنترل می‌کند؛ محافظت اعمال نشد.'; cls = 'bad'; }
+  else if (st.geoMode === 'auto') {
+    if (!s.connected) text = 'مکان سرور بعد از اتصال اعمال می‌شود.';
+    else if (!ex || ex.status === 'pending') text = 'در حال تشخیص مکان سرور…';
+    else if (ex.status === 'fail') { text = 'تشخیص مکان ناموفق؛ مکان واقعی شما مسدود شد.'; cls = 'bad'; }
+    else { text = 'GPS: ' + ([ex.city, ex.country].filter(Boolean).join('، ') || 'مکان سرور'); cls = 'ok'; }
+  } else if (st.geoMode === 'manual') {
+    if (!validCoords(+m.lat, +m.lon)) { text = 'مختصات را در «جزئیات» وارد کنید.'; cls = 'bad'; }
+    else if (!s.connected && !st.geoAlways) text = 'مکان دستی بعد از اتصال اعمال می‌شود.';
+    else { text = 'GPS: ' + (m.label || `${(+m.lat).toFixed(3)}, ${(+m.lon).toFixed(3)}`); cls = 'ok'; }
+  }
+  hint.className = 'mut small ' + cls; hint.textContent = text; hint.style.direction = '';
+}
+
 async function refresh(full = true) {
   [st, s] = await Promise.all([load(), send({ type: 'status' })]);
   if (full) renderConfigs();
-  renderStatus(); renderRouting();
+  renderStatus(); renderRouting(); renderPrivacy();
 }
 
 $('power').onclick = async () => {
@@ -117,6 +137,13 @@ document.querySelectorAll('#modeSeg button').forEach((b) => (b.onclick = async (
 document.querySelectorAll('#siteSeg button').forEach((b) => (b.onclick = async () => {
   await save({ lists: setSite(st.lists, host, b.dataset.v) }); send({ type: 'reapply' }); await refresh(false);
 }));
+const savePriv = async (o) => { await save(o); await send({ type: 'privacy' }); await refresh(false); };
+document.querySelectorAll('#geoSeg button').forEach((b) => (b.onclick = async () => {
+  await savePriv({ geoMode: b.dataset.g });
+  if (b.dataset.g === 'manual' && !validCoords(+(st.geoManual || {}).lat, +(st.geoManual || {}).lon)) chrome.tabs.create({ url: chrome.runtime.getURL('options.html#privacy') });
+}));
+document.querySelectorAll('#rtcSeg button').forEach((b) => (b.onclick = () => savePriv({ webrtc: b.dataset.r })));
+$('privLink').onclick = async (e) => { e.preventDefault(); await chrome.tabs.create({ url: chrome.runtime.getURL('options.html#privacy') }); };
 $('theme').onclick = async () => themeIcon(await cycleTheme());
 $('settings').onclick = $('optLink').onclick = (e) => { e.preventDefault(); chrome.runtime.openOptionsPage(); };
 $('listsLink').onclick = async (e) => { e.preventDefault(); await chrome.tabs.create({ url: chrome.runtime.getURL('options.html#routing') }); };
@@ -132,6 +159,6 @@ $('listsLink').onclick = async (e) => { e.preventDefault(); await chrome.tabs.cr
   setInterval(async () => {
     if (document.hidden) return;
     s = await send({ type: 'status' }); renderStatus();
-    if (!local && !s.busy) { st = await load(); showPing(); }
+    if (!local && !s.busy) { st = await load(); showPing(); renderPrivacy(); }
   }, 1000);
 })();

@@ -3,11 +3,12 @@ import { parseLink } from './lib/parse.js';
 import { buildPac } from './lib/pac.js';
 import { load, save } from './lib/store.js';
 import { updateAll } from './lib/subs.js';
+import { lookupExit, computeSpoof } from './lib/geo.js';
 
 const HOST = 'com.savpn.host';
 let port = null, nextId = 1;
 const pending = new Map();
-let state = { connected: false, configId: null, error: null, since: null, verify: null, busy: null, port: null };
+let state = { connected: false, configId: null, error: null, since: null, verify: null, busy: null, port: null, exit: null, rtc: null };
 
 function badge() {
   chrome.action.setBadgeText({ text: state.connected ? 'ON' : '' });
@@ -15,8 +16,8 @@ function badge() {
 }
 const clearProxy = () => chrome.proxy.settings.clear({ scope: 'regular' });
 
-// A (re)started service worker has no live Xray -> never leave a dead proxy behind.
-clearProxy(); badge(); schedule();
+// A (re)started service worker has no live Xray -> never leave a dead proxy / spoof / WebRTC policy behind.
+clearProxy(); badge(); schedule(); applyPrivacy();
 
 async function schedule() {
   const { autoUpdate } = await load();
@@ -24,6 +25,39 @@ async function schedule() {
   if (autoUpdate > 0) chrome.alarms.create('subs', { periodInMinutes: autoUpdate * 60, delayInMinutes: 5 });
 }
 chrome.alarms.onAlarm.addListener((a) => { if (a.name === 'subs') updateAll(); });
+
+// ---------- privacy: WebRTC policy + GPS spoof ----------
+function rtcApi() { return chrome.privacy && chrome.privacy.network && chrome.privacy.network.webRTCIPHandlingPolicy; }
+async function applyRtc() {
+  const api = rtcApi(); if (!api) return;
+  const st = await load();
+  try {
+    // While a SOCKS proxy is active Chrome cannot send WebRTC UDP through it, so STUN/ICE would otherwise reveal the real
+    // public + LAN address. disable_non_proxied_udp only allows WebRTC traffic that goes through the proxy.
+    if (state.connected && st.webrtc !== 'off') await api.set({ value: 'disable_non_proxied_udp' });
+    else await api.clear({});
+  } catch {}
+  try { const r = await api.get({}); state.rtc = { value: r.value, level: r.levelOfControl }; } catch { state.rtc = null; }
+}
+async function publishSpoof() {
+  const st = await load();
+  await chrome.storage.local.set({ spoof: computeSpoof(st, state.connected, state.exit) });
+}
+async function lookupGeo() {
+  const id = state.configId;
+  state.exit = { status: 'pending' };
+  await publishSpoof();
+  let res;
+  try { res = { status: 'ok', ...(await lookupExit()), at: Date.now() }; }
+  catch (e) { res = { status: 'fail', error: e.message }; }
+  if (state.connected && state.configId === id) { state.exit = res; await publishSpoof(); }
+}
+async function applyPrivacy() {
+  await applyRtc();
+  const st = await load();
+  if (state.connected && st.geoMode === 'auto' && (!state.exit || state.exit.status === 'fail')) lookupGeo();
+  else await publishSpoof();
+}
 
 // ---------- native host ----------
 function ensurePort() {
@@ -55,8 +89,8 @@ function call(msg, timeout = 15000) {
 
 async function onExit(err) {
   await clearProxy();
-  state = { connected: false, configId: null, error: err, since: null, verify: null, busy: null };
-  badge();
+  state = { connected: false, configId: null, error: err, since: null, verify: null, busy: null, exit: null, rtc: null };
+  badge(); applyPrivacy();
 }
 async function applyProxy() {
   const st = await load();
@@ -112,18 +146,21 @@ async function connect(configId) {
     if (port) { port.disconnect(); port = null; }
     throw e;
   }
-  state = { connected: true, configId, error: null, since: Date.now(), verify: null, busy: null, port: used };
+  state = { connected: true, configId, error: null, since: Date.now(), verify: null, busy: null, port: used, exit: null, rtc: null };
+  await applyRtc(); // before any page can open a connection through the new proxy
   await applyProxy();
   badge();
   verify(); // async: result shows up in status
+  applyPrivacy(); // WebRTC policy + exit-IP lookup / GPS spoof
 }
 
 async function disconnect() {
   await clearProxy();
   try { if (port) await call({ cmd: 'stop' }, 5000); } catch {}
   if (port) { port.disconnect(); port = null; }
-  state = { connected: false, configId: null, error: null, since: null, verify: null, busy: null };
+  state = { connected: false, configId: null, error: null, since: null, verify: null, busy: null, exit: null, rtc: null };
   badge();
+  await applyPrivacy(); // restores the browser's own WebRTC policy and the real geolocation
 }
 
 // test configs in parallel (host limits concurrency) and connect to the fastest
@@ -152,6 +189,8 @@ chrome.runtime.onMessage.addListener((msg, _s, send) => {
       case 'disconnect': await disconnect(); return { ok: true };
       case 'reapply': if (state.connected) await applyProxy(); return { ok: true };
       case 'schedule': await schedule(); return { ok: true };
+      case 'privacy': if (state.connected) await applyProxy(); await applyPrivacy(); return { ok: true };
+      case 'geo-refresh': if (!state.connected) throw new Error('ابتدا به یک کانفیگ وصل شوید'); await lookupGeo(); return { ok: true, exit: state.exit };
       case 'tcping': { const r = await call({ cmd: 'tcping', host: msg.host, port: msg.port }, 8000); return { ok: true, ms: r.ms }; }
       case 'realtest': return { ok: true, ms: await realtest(msg.id) };
       case 'best': return { ok: true, ...(await connectBest()) };
